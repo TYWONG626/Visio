@@ -25,7 +25,7 @@ cd <folder-where-you-unzipped>
 | Step | Reads | Writes | What it does |
 |------|--------|--------|----------------|
 | **01** | DNAC CSV + NCE (Excel or CSV) + LLDP Excel | `Results/01_AP_Source_Catalog.xlsx` | One AP catalog from controllers and wire view |
-| **02a** | `drawings/` (`.vsdx`) | `Results/02a_Visio_Inventory.xlsx` | AP names, ports, same-page IPs, icon pairing. A name plus an icon stays on Links even with a blank IP. The IP vote is the same on every site. A crowded page whose subnets are mixed in the same columns uses a stricter bar |
+| **02a** | `drawings/` (`.vsdx`) | `Results/02a_Visio_Inventory.xlsx` | AP names, ports, same-page IPs, icon pairing. A name plus an icon stays on Links even with a blank IP. The IP vote is the same on every site. A crowded page whose subnets are mixed in the same columns uses a stricter bar. A text box with the AP name, the port, and exactly one IP keeps that address |
 | **02b** | Same drawings | `Results/02b_Visio_AP_Vendor.xlsx` | Cisco vs Huawei hint from legend |
 | **03** | 01 + 02a + 02b | `Results/03_Catalog_vs_Visio_Compare.xlsx` | Pair catalog vs Visio. Loads a no-port, no-IP Visio row when `ap_icon` is yes. **bucket** adds the missing-icon review on any action when `ap_icon` is no |
 | **04** | 03 workbook + drawings | `work/CDN/Vn/` + `04_Visio_Update_Actions.xlsx` | Reads the 03 workbook (does not pair again). Copies drawings, then changes **text** where **03** and your flags allow |
