@@ -52,7 +52,8 @@ flowchart TD
   DROP --> COL
   COL["Blank AP may take an address in its own column on this sheet when it is the closest name above that text"]
   COL --> VOTE["Then the same IP vote on every site. One AP and one IP in a dotted box is 11 of 11 with no vote. Several APs vote. A crowded page with mixed subnets in the same columns uses the stricter bar. A firm pair is kept. A later pass fills a blank, or moves an IP when that shape is far in drawing order or off the page client subnets"]
-  VOTE --> SCORE["Score again: text, valid name, on-sheet IP, port. 4 of 4 exact, 3 of 4 high, 1 to 2 ignore"]
+  VOTE --> LABEL["Same text box with the AP name, the port, and exactly one IP: keep that address and stamp 11 of 11. A switch name on the box is allowed. The unknown-layout check does not remove it"]
+  LABEL --> SCORE["Score again: text, valid name, on-sheet IP, port. 4 of 4 exact, 3 of 4 high, 1 to 2 ignore"]
   SCORE --> LINKS{"Port, soft port, readiness high, or ap_icon yes?"}
   LINKS -->|Yes| OUT["Links row. IP stays blank when this sheet writes no address"]
   LINKS -->|No| SKIP["Not on Links. Step 03 never sees it"]
