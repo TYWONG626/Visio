@@ -5128,6 +5128,34 @@ def _ip_flag(ap: dict, flag: str) -> None:
         extra.append(flag)
 
 
+_PRINTED_LABEL_IP_FLAGS = frozenset(
+    {"ip_composite_same_label", "ip_composite_port_stack_sync"}
+)
+
+
+def _printed_same_label_ip(ap: dict) -> bool:
+    """IP was read from one text box that holds the AP name, the port, and one address."""
+    flags = set(ap.get("_visio_ip_flags_extra") or [])
+    flags.update(
+        part.strip()
+        for part in str(ap.get("visio_ip_flags") or "").split(";")
+        if part.strip()
+    )
+    return bool(flags & _PRINTED_LABEL_IP_FLAGS)
+
+
+def _mark_printed_label_ip(ap: dict, flag: str) -> None:
+    """A printed label address is not a weak vote. Do not mark the page firm."""
+    _ip_flag(ap, flag)
+    try:
+        current = int(ap.get("ip_vote_pass") or 0)
+    except (TypeError, ValueError):
+        current = 0
+    if current < 11:
+        ap["ip_vote_pass"] = 11
+        ap["ip_vote_detail"] = "composite_same_label 11/11"
+
+
 def _column_ip_candidates(
     ap: dict,
     holders: list[tuple[str, dict]],
@@ -5768,7 +5796,7 @@ def _enforce_composite_same_label_ips(rows: list[dict]) -> None:
             shape_id=str(ap.get("shape_id") or ap.get("visio_ip_shape_id") or ""),
         )
         ap["visio_ip_read"] = "exact"
-        _ip_flag(ap, "ip_composite_same_label")
+        _mark_printed_label_ip(ap, "ip_composite_same_label")
 
 
 def _sync_same_label_port_stack_ips(rows: list[dict]) -> None:
@@ -5834,7 +5862,7 @@ def _sync_same_label_port_stack_ips(rows: list[dict]) -> None:
                 from_src="ap_text_stack_sync",
                 shape_id=hsid or str(ap.get("shape_id") or ""),
             )
-            _ip_flag(ap, "ip_composite_port_stack_sync")
+            _mark_printed_label_ip(ap, "ip_composite_port_stack_sync")
 
 
 def _sync_composite_label_shape_ips(rows: list[dict]) -> None:
@@ -5872,6 +5900,7 @@ def _sync_composite_label_shape_ips(rows: list[dict]) -> None:
                 from_src=from_src if from_src != "ap_text" else "ap_text_sync",
                 shape_id=hsid or str(ap.get("shape_id") or ""),
             )
+            _mark_printed_label_ip(ap, "ip_composite_same_label")
 
 
 def _canonical_ap_name_rank(ap_name: str) -> int:
@@ -11306,8 +11335,10 @@ def _park_unknown_layout_pages(rows: list[dict]) -> int:
 
     A page parks only when ALL of these hold: at least PAGE_REVIEW_MIN_APS AP
     shapes, no firm dotted-box/frame pair anywhere on the page, at least
-    PAGE_REVIEW_MIN_ASSIGNED produced IPs, and at least PAGE_REVIEW_THIN_RATIO
-    of those passed at PAGE_REVIEW_THIN_VOTE or less. Parked rows keep name and
+    PAGE_REVIEW_MIN_ASSIGNED produced IPs from a vote, and at least
+    PAGE_REVIEW_THIN_RATIO of those voted IPs passed at PAGE_REVIEW_THIN_VOTE
+    or less. An IP printed in the same text box as the AP name and the port
+    is not a voted IP and is not removed. Parked rows keep name and
     port; step 03 sees them as glue review instead of clean pairs.
     """
     from visio_enclosure_ip import is_firm_ap_ip
@@ -11326,7 +11357,9 @@ def _park_unknown_layout_pages(rows: list[dict]) -> int:
         if any(is_firm_ap_ip(ap) for ap in aps):
             continue
         assigned = [ap for ap in aps if str(ap.get("visio_ip") or "")]
-        if len(assigned) < PAGE_REVIEW_MIN_ASSIGNED:
+        # A name/port/one-IP text box is a printed address, not a thin vote.
+        voted = [ap for ap in assigned if not _printed_same_label_ip(ap)]
+        if len(voted) < PAGE_REVIEW_MIN_ASSIGNED:
             continue
 
         def _pass_count(ap: dict) -> int:
@@ -11335,8 +11368,8 @@ def _park_unknown_layout_pages(rows: list[dict]) -> int:
             except (TypeError, ValueError):
                 return 0
 
-        thin = [ap for ap in assigned if _pass_count(ap) <= PAGE_REVIEW_THIN_VOTE]
-        if len(thin) < len(assigned) * PAGE_REVIEW_THIN_RATIO:
+        thin = [ap for ap in voted if _pass_count(ap) <= PAGE_REVIEW_THIN_VOTE]
+        if len(thin) < len(voted) * PAGE_REVIEW_THIN_RATIO:
             continue
         for ap in thin:
             _strip_ap_visio_ip(ap, audit="page_review_unknown_layout", force=True)
