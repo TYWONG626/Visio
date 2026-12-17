@@ -59,7 +59,7 @@ Recent 02a/03 extras documented in [Visio_document.md](./Visio_document.md): `ap
 | Area | Charts | Gaps |
 |------|--------|------|
 | Steps 01, 02b, 04, 05 | Yes | Step **04** reads the 03 workbook, copies shape ids from the 02a Links sheet, and does not pair again. Step **05** uses the 02a inventory and the 04 edit log when that inventory is on disk, and reads the drawings only when the 02a file is missing. Collection-day colors stay prose in §5.0 |
-| 02a port, icon, same-page IP, Links export, IP vote | `02a_visio_link` | The chart is one page. The IP vote is the `VOTE` node. The bars are Visio_document §4.1.1 |
+| 02a port, icon, same-page IP, Links export, IP vote, printed label | `02a_visio_link` | The chart is one page. The IP vote is the `VOTE` node. A name, port, and one IP in one text box is the `LABEL` node. The bars are Visio_document §4.1.1 |
 | 02a connector evidence | `02a_visio_link` (`CONN` node) | “Arrow may upgrade weak port” detail is in §4.1 text only |
 | 03 pairing | `03_pairing` | Rank order is LLDP, then up, then drawing vendor, then lifecycle-clean, then name score |
 | 03 `alignment_bucket` | `03_alignment_bucket`, `_paired`, `_unpaired` | A missing icon is a suffix on `bucket`. It is not an alignment class. `VISIO_GLUE_REVIEW` is the soft branch only |

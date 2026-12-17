@@ -243,6 +243,7 @@ No site name changes this vote. The page layout decides.
 A page is stricter when it is crowded and IP labels from different subnets are mixed in the same columns: at least 4 APs with coordinates, at least 2 loose IP labels in at least 2 different /24s, and at least 4 of those APs each see two /24s in the column window. Two subnets sitting in separate areas of the page stay on the normal bar.
 
 - One AP and exactly one IP inside a dotted box is taken with no vote and stamped 11 of 11. That pair is skipped when the AP label already shows a different address, or when a stricter page’s client subnet list excludes that address.
+- A text box that contains the AP name, the interface port, and exactly one IP keeps that address. A switch name on the same box is allowed. That address is stamped 11 of 11. The unknown-layout check does not treat it as a weak vote and does not remove it. A box with two addresses is not covered. A box with the name and the IP but no port is not covered.
 - Several APs or several IP shapes use a vote of 11 rules.
 - The first vote needs 6 of 11 and a lead of 2. One IP in the box needs 5 of 11 and a lead of 1.
 - On a stricter page, a box with several APs and several subnets needs 8 of 11 and a lead of 3.
@@ -512,7 +513,7 @@ Take 10 known replacements and 10 APs that must stay Cisco. For each row in `03_
 | `01_mac_arbitration.png` | Wire MAC vs controllers |
 | `01_trusted_ip_mac.png` | Trusted addresses |
 | `01_uplink.png` | CDP vs LLDP neighbor |
-| `02a_visio_link.png` | Visio port link, icon pairing, same-page IP, IP vote, Links export |
+| `02a_visio_link.png` | Visio port link, icon pairing, same-page IP, IP vote, printed label, Links export |
 | `02b_visio_vendor_reader.png` | Drawing vendor hint |
 | `03_two_columns_explained.png` | alignment vs bucket |
 | `03_alignment_to_story_combined.png` | **End-to-end bucket logic** |
