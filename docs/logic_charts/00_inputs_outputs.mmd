@@ -1,7 +1,11 @@
 flowchart LR
-  D["DNAC export"] --> S["Server"]
-  N["NCE export"] --> S
-  L["LLDP JSON"] --> S
-  V["Visio .vsdx zip"] --> S
-  S --> P1["01–03 Excel and JSON"]
-  S --> P2["04–05 reports and edited .vsdx only"]
+  subgraph in [Upload]
+    D["dnac"]
+    N["nce"]
+    L["lldp Excel"]
+    V["visio.zip"]
+  end
+  in --> P1["POST /route/run-to-compare"]
+  P1 --> Z1["Results: 01 02a 02b 03 + source_manifest.json"]
+  Z1 --> P2["POST /route/apply-edits"]
+  P2 --> Z2["Results + drawings edited .vsdx only"]
