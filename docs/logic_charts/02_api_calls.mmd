@@ -1,0 +1,7 @@
+flowchart LR
+  A["POST /run-to-compare"] --> B["job_id"]
+  B --> C["GET /jobs/id/log"]
+  C --> D["GET /jobs/id/download"]
+  D --> E["Review 03 Excel"]
+  E --> F["POST /apply-edits"]
+  F --> G["New job_id, log, download"]
