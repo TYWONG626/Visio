@@ -1,6 +1,6 @@
 # Docs
 
-Operator guide: [Visio_document.md](./Visio_document.md). About eight pages.
+Operator guide: [Visio_document.md](./Visio_document.md). Target length about seven to eight pages with the diagrams.
 
 | You need | Section |
 |----------|---------|
@@ -12,6 +12,6 @@ Operator guide: [Visio_document.md](./Visio_document.md). About eight pages.
 | What phase 2 will write | POST /route/apply-edits |
 | 01 through 05 | Steps |
 | How long files stay | Keep and delete |
-| Network, `.vsd`, drawing layout | Limits |
+| Network, `.vsd`, new or messy drawings | Limits |
 
 Diagrams are in `logic_charts/`. Edit the `.mmd` file, then run `render_logic_charts.py`.

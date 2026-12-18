@@ -1,0 +1,6 @@
+flowchart TD
+  OK["Layouts the code already sees: name, IP, port in one stack, box, or column"] --> RUN["02a reads one AP row"]
+  RUN --> PAIR["03 pairs to the catalog"]
+  NEW["New site, or a style not like the current set"] --> RISK["Name, IP, or port may attach to the wrong AP"]
+  MESSY["Name on one side of the page, IP and port on the other, joined only by long arrows"] --> RISK
+  RISK --> REV["Read the 03 Excel before POST /route/apply-edits"]

@@ -6,6 +6,8 @@ Clients call `http://<pc-name>:8000/route/...`. `<pc-name>` is the name printed 
 
 Every call except `GET /route` sends header `X-API-Key`.
 
+This product is built around the drawing styles already in the current site set. It is not a general-purpose Visio parser. Read [Limits](#limits) before you trust a new site or a non-standard page.
+
 ## Resources
 
 | Method | Path | Use |
@@ -22,7 +24,7 @@ Every call except `GET /route` sends header `X-API-Key`.
 
 ![Call order](logic_charts/02_api_calls.png)
 
-On the docs page: **Authorize** → paste the key → **Try it out** → fill the form → **Execute**. Copy `job_id` from the 202 body. Poll progress until `status` is `done`, then download.
+On the docs page: **Authorize** → paste the key → **Try it out** → fill the form → **Execute**. Copy `job_id` from the 202 body. Poll progress until `status` is `done`, then download. Open the 03 workbook and check a few APs before you call apply-edits.
 
 | Code | Meaning |
 |------|---------|
@@ -47,6 +49,13 @@ Put those four in `server-run\client\inputs` (or `inputs\inbox`). `prepare_input
 
 If the zip contains more than one folder named `Visio D-M-YYYY`, only the newest date is read. A zip that is one bundle, or a flat set of site folders, is read as that set. Folder or file names `old`, `archive`, `backup`, `decom`, or `discom` are skipped.
 
+| Client step | Command or action |
+|-------------|-------------------|
+| 1. Drop the four sources | Files under `client\inputs` |
+| 2. Convert `.vsd` | `python convert_vsd_to_vsdx.py --folder "…" --overwrite` from `server-run\server` |
+| 3. Date and glue exports | `python prepare_inputs.py` from `server-run\client` |
+| 4. Open the API page | `http://<pc-name>:8000/route/docs` → Authorize → upload |
+
 ## Outputs
 
 Phase 1 returns five files and does not change a drawing.
@@ -60,6 +69,8 @@ Phase 1 returns five files and does not change a drawing.
 | `source_manifest.json` | Which file and which day each source used |
 
 Phase 2 adds `04_Visio_Update_Actions.xlsx` and `05_Visio_Followup_Report.xlsx`, plus only the `.vsdx` files step 04 changed. Unchanged drawings stay in your original zip. The server keeps a `Name__OLD_<stamp>.vsdx` backup beside each edit and does not put that backup in the zip.
+
+In the 03 workbook, check at least: the AP name, the Visio IP, the Visio port, and the story or bucket column. If those look wrong for a site, do not apply edits for that site until you understand why.
 
 ![What you send and what comes back](logic_charts/00_inputs_outputs.png)
 
@@ -97,7 +108,16 @@ python prepare_inputs.py
 
 A second run the same day replaces that day's file. If you drop only one source, the other two stay on their older days and are still used. Mixed days are normal.
 
-4. Open the `Other PCs` URL, authorize, and upload `visio.zip` plus the three dated Excel files.
+4. Open the `Other PCs` URL, authorize, and upload `visio.zip` plus the three dated Excel files from `inputs\by_date`.
+
+Optional script path (server already running):
+
+```powershell
+pip install requests
+python call_api.py --address http://<pc-name>:8000 --key YOUR_KEY
+```
+
+Do not print the API key into a shared log. Prefer the docs page when you want to pick files by hand.
 
 ## POST /route/run-to-compare
 
@@ -140,6 +160,8 @@ Save `job_id`. Phase 2 needs it, and it must be a compare job whose `status` is 
 
 `GET /route/jobs` lists every job still held by this process.
 
+Large drawing sets take a long time on steps 02a, 03, and 04. A quiet log with one AP name still on screen usually means work continues, not a deadlock. Wait for `status` = `done`.
+
 ## POST /route/apply-edits
 
 Starts steps 04–05 on the compare job's files. Form fields.
@@ -158,6 +180,8 @@ Starts steps 04–05 on the compare job's files. Form fields.
 
 **409** if `compare_job_id` is unknown, still running, failed, or not a compare job.
 
+Use `site` when only one campus looks correct in the 03 workbook. Use `exclude` when one campus still needs a person. Blank `categories` writes name, IP, port, and path separators for the sites you allow.
+
 ## Steps
 
 | Step | Result |
@@ -169,6 +193,8 @@ Starts steps 04–05 on the compare job's files. Form fields.
 | 04 | Copies the drawings, then writes the categories you chose |
 | 05 | Each AP is finished, or still needs a person |
 
+01–03 show how DNAC, NCE, and LLDP differ from Visio. 04–05 write only what you select after that review.
+
 ![Steps](logic_charts/03_steps.png)
 
 ## Keep and delete
@@ -177,8 +203,50 @@ Blank `keep_for` keeps the temp files until you delete them. `DELETE /route/jobs
 
 ## Limits
 
-- Both PCs on the same network. The client URL is the server PC's name plus `/route`, not the Wi-Fi address.
-- Convert `.vsd` to `.vsdx` before the run if you need a reliable AP-icon check.
-- Pairing expects the layouts already in this drawing set: name, IP, and port in a stack, a box, or a column. A page with a different layout can miss a pair.
-- Several `Visio D-M-YYYY` folders in one zip: only the newest is read. Marked old, archive, backup, decom, and discom paths are skipped.
-- The docs page accepts LLDP Excel. JSON conversion stays on the client, in `prepare_inputs.py`.
+Treat the compare as a strong helper for drawings that look like the current set. It is not perfect. A wrong Visio read can put the wrong IP or port on an AP, and phase 2 will write that wrong text if you apply without checking the 03 workbook.
+
+### Network and files
+
+| Limit | What happens |
+|-------|----------------|
+| Different network or wrong URL | Client cannot reach `/route/docs`. Use the PC name from the server window, not the Wi-Fi address |
+| Raw LLDP JSON on the docs page | Upload fails or the neighbors sheet is empty. Run `prepare_inputs.py` first |
+| Several `Visio D-M-YYYY` folders in one zip | Only the newest date is read |
+| Paths named old, archive, backup, decom, discom | Those drawings are skipped on purpose |
+| Restart uvicorn | Old `job_id` values return 404. Jobs live only in that process |
+
+### File format
+
+| Limit | What happens |
+|-------|----------------|
+| `.vsd` left as `.vsd` | Text can still be read. Blank AP icons are often missed, so a "missing AP icon" note can be false |
+| Converted `.vsdx` | Same pages and text as the current set expect. Convert before you zip |
+| Incomplete Aspose convert (no license) | Drawing can look empty. Use a real license or Visio COM |
+
+### Drawing style (cover yourself)
+
+The reader looks for AP name, IP, and switch port close together: in one vertical stack, inside one box, or in one column under the AP. Connector arrows that stay near that stack are part of the current set.
+
+| Situation | Risk |
+|-----------|------|
+| New site Visio whose layout is not like any campus already in the set | Name, IP, or port may attach to the wrong AP, or an AP may stay unpaired |
+| Messy page: AP name on the left, IP and port on the far right, joined only by long arrows across empty space | Port or IP can glue to a different AP than the name |
+| Labels in a table, a legend block, or a callout far from the icon | Those texts may be ignored or paired to the nearest wrong shape |
+| Several APs share one box and leftover ports are ordered only by position | Order can disagree with how a person would read the page |
+| "decom" or "old" written as freehand text on the page (not in the file or tab name) | The AP is still read. Retirement uses folder, file, and page-tab names |
+
+![When a drawing may mismatch](logic_charts/04_drawing_limits.png)
+
+**Before you apply edits on a new or messy site:** download phase 1, open `03_Catalog_vs_Visio_Compare.xlsx`, and spot-check that site. If pairs look wrong, use `site` / `exclude` on apply-edits, or fix the drawing layout and run compare again. Do not treat a green or "finished" line in step 05 as proof that every new-style page was read correctly.
+
+### Pairing and apply
+
+| Limit | What happens |
+|-------|----------------|
+| Catalog and Visio disagree on name, IP, or port | 03 reports the difference. You choose what to write in phase 2 |
+| Soft pairing left on (default) | Extra candidates can still pass. Read the story column |
+| Soft pairing off | Fewer pairs. Some true matches may drop |
+| Blank `categories` on apply | Writes name, IP, port, and path separators for the sites you allow |
+| Path separators only (`_` vs `-`) | Treated as the same AP name when the rest matches |
+
+The program handles the problems already seen in the current Visio set. An entire new site whose drawing method has no similar style in that set can mismatch. Check 03 before you write.
