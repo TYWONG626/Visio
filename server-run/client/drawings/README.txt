@@ -1,0 +1,1 @@
+Paste the Visio files here and compile compare_vsd_to_vsdx.py
